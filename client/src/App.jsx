@@ -11,12 +11,13 @@ const App = () => {
   useEffect(() => {
     const token = localStorage.getItem("jwtToken");
     const userName = localStorage.getItem("loggedInUser");
-
+    const userId = localStorage.getItem("userId");
     if (token && userName) {
       dispatch(
         restoreSession({
           jwtToken: token,
           userName: userName,
+          userId
         })
       );
     }

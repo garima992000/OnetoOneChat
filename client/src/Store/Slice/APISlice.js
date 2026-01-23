@@ -24,8 +24,11 @@ export const api=createApi({
             method:"POST",
             body:registerData
         })
+       }),
+       getMessages:builder.query({
+        query:(userId)=>`/messages/${userId}`
        })
     })
 })
 
-export const {useLoginUserMutation,useRegisterUserMutation}=api;
+export const {useLoginUserMutation,useRegisterUserMutation,useGetMessagesQuery}=api;

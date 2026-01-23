@@ -26,12 +26,13 @@ const Login = () => {
     try {
         const res=await loginUser(loginFormData).unwrap();
         console.log('login response',res)
-        const{message,status,jwtToken,name}=res;
+        const{message,status,jwtToken,name,userId}=res;
         if(status===true){
             toast.success(message);
-            dispatch(loginSuccess({jwtToken,userName:name}))
+            dispatch(loginSuccess({jwtToken,userName:name,userId}))
             localStorage.setItem('loggedInUser',name);
             localStorage.setItem('jwtToken',jwtToken);
+            localStorage.setItem('userId',userId)
             setTimeout(()=>{
                 navigate('/chat')
             },1000)

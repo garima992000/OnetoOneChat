@@ -34,7 +34,7 @@ try {
         process.env.SECRET_KEY,
         {expiresIn:'2h'}
     )
-    return res.json({message:'User successfully logged In !!',status:true,jwtToken:jwtToken,name:checkEmail.name})
+    return res.json({message:'User successfully logged In !!',status:true,jwtToken:jwtToken,name:checkEmail.name,userId:checkEmail._id})
 } catch (error) {
     return res.json({message:error.message})
 }
