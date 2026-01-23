@@ -1,21 +1,40 @@
-import React from 'react'
-import { useDispatch, useSelector } from 'react-redux';
-import { logout } from '../Store/Slice/authSlice';
-import { useNavigate } from 'react-router-dom';
-
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { createSocket } from "../socket";
 const Chat = () => {
-    const navigate=useNavigate();
-    const user=useSelector(state=>state.auth.userName);
-    const dispatch=useDispatch();
-    const handleLogout=()=>{
-        dispatch(logout());
-        localStorage.clear();
-        navigate('/login')
+  const token=useSelector(state=>state.auth.jwtToken);
+  const[socket,setSocket]=useState(null);
+  useEffect(()=>{
+    if(!token) return;
+    const s=createSocket(token);
+    setSocket(s);
+
+    return()=>{
+      s.disconnect();
     }
+
+  },[token])
+
+  useEffect(()=>{
+    if(!socket) return;
+
+    socket.on('private-message',(msg)=>{
+      console.log('MEssage received',msg)
+    })
+    return()=>{
+      socket.off('private-message')
+    }
+  },[socket])
+  const sendMessage=()=>{
+    socket.emit('private-message',{
+      receiverId:'6971f2e72a468a69282d4a95',
+      text:'Hello from socket'
+    })
+  }
   return (
     <div>
-      <h1>HI {user} </h1>
-      <button onClick={handleLogout}>Logout</button>
+      <h2>Socket Connected</h2>
+      <button onClick={sendMessage}>Send</button>
     </div>
   )
 }
