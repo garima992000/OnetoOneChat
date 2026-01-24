@@ -8,7 +8,7 @@ import AuthRoutes from "./Routes/AuthRoutes.js";
 import messageRoutes from './Routes/MessageRoutes.js'
 import { initSocket } from "./socket/index.js";
 const app = express();
-app.use(cors({ origin: "http://localhost:5173", credentials: true }));
+app.use(cors({ origin: "http://localhost:5174", credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

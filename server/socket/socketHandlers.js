@@ -18,6 +18,6 @@ export const registerSocketHandlers=(io,socket,socketUserMap)=>{
             }
         } catch (error) {
             console.error('Error Saving Message',error)
-        }
+        } 
     })
 }

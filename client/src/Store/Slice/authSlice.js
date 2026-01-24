@@ -6,7 +6,8 @@ const authSlice=createSlice({
         jwtToken:null,
         isAuthenticated:false,
         userName:null,
-        userId:null
+        userId:null,
+        selectedUser:null
     },
     reducers:{
         loginSuccess:(state,action)=>{
@@ -20,6 +21,7 @@ const authSlice=createSlice({
             state.isAuthenticated=false;
             state.userName=null;
             state.userId = null;
+            state.selectedUser=null;
         },
         restoreSession:(state,action)=>{
            state.jwtToken=action.payload.jwtToken;

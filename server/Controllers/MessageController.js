@@ -2,7 +2,7 @@ import MessageModel from "../Model/MessageModel.js";
 
 export const getMessages=async(req,res)=>{
     try {
-        const myId=req.userId;
+        const myId=req.user;
         const otherUserId=req.params.userId;
         const messages=await MessageModel.find({
             $or:[

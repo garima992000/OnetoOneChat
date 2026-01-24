@@ -1,77 +1,140 @@
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { createSocket } from "../socket";
 import { useGetMessagesQuery } from "../Store/Slice/APISlice";
+import UsersList from "../Components/UsersList";
+import "../CSS/Chat.css";
+import { logout } from "../Store/Slice/authSlice";
 const Chat = () => {
-  const myUserId=useSelector(state=>state.auth.userId);
-  const receiverId='6971f2e72a468a69282d4a95';
-  const{data:oldMessages=[],isSuccess}=useGetMessagesQuery(receiverId);
-  const token=useSelector(state=>state.auth.jwtToken);
-  const[socket,setSocket]=useState(null);
-  const[messages,setMessages]=useState([]);
-  const[text,setText]=useState("");
-  useEffect(()=>{
-    if(isSuccess){
-      setMessages(oldMessages)
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [selectedUser, setSelectedUser] = useState(null);
+
+  const myUserId = useSelector((state) => state.auth.userId);
+  const receiverId = selectedUser?._id;
+
+  const {
+    data: oldMessages = [],
+    isSuccess,
+    refetch,
+  } = useGetMessagesQuery(receiverId, {
+    skip: !receiverId,
+  });
+  const token = useSelector((state) => state.auth.jwtToken);
+  const [socket, setSocket] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [text, setText] = useState("");
+
+  useEffect(() => {
+    if (isSuccess) {
+      setMessages(oldMessages);
+      console.log(oldMessages);
     }
-  },[isSuccess,oldMessages])
-  useEffect(()=>{
-    if(!token) return;
-    const s=createSocket(token);
+  }, [isSuccess, oldMessages]);
+  useEffect(() => {
+    if (!token) return;
+    const s = createSocket(token);
     setSocket(s);
 
-    return()=>{
+    return () => {
       s.disconnect();
-    }
+    };
+  }, [token]);
 
-  },[token])
-
-  useEffect(()=>{
-    if(!socket) return;
+  useEffect(() => {
+    if (!socket) return;
 
     socket.on("private-message", (msg) => {
-    if (msg.senderId === myUserId) return; // 👈 KEY LINE
-    setMessages((prev) => [...prev, msg]);
-  });
-    return()=>{
-      socket.off('private-message')
+      if (msg.senderId === myUserId) return;
+      setMessages((prev) => [...prev, msg]);
+    });
+    return () => {
+      socket.off("private-message");
+    };
+  }, [socket, myUserId]);
+
+  useEffect(() => {
+    if (receiverId && myUserId) {
+      refetch();
     }
-  },[socket,myUserId])
-  const sendMessage=()=>{
-    if(!text.trim()) return;
-    socket.emit('private-message',{
+  }, [receiverId, myUserId]);
+  const sendMessage = () => {
+    if (!text.trim()) return;
+    socket.emit("private-message", {
       receiverId,
-      text
-    })
+      text,
+    });
 
-    setMessages((prev)=>[
-      ...prev,
-      {senderId:myUserId,text}
-    ])
+    setMessages((prev) => [...prev, { senderId: myUserId, text }]);
 
-    setText('');
-  }
+    setText("");
+  };
+  const handleUser = (user) => {
+    setSelectedUser(user);
+    localStorage.setItem("selectedUser", JSON.stringify(user));
+  };
+  useEffect(() => {
+    const savedUser = localStorage.getItem("selectedUser");
+    if (savedUser) {
+      setSelectedUser(JSON.parse(savedUser));
+    }
+  });
+  const handleDelete = async () => {
+    await dispatch(logout());
+    localStorage.clear();
+    if (socket) {
+      socket.disconnect();
+    }
+    navigate("/login");
+  };
+
   return (
-    <div>
-      <h2>Chat</h2>
-
-      <div>
-        {
-          messages.map((msg,i)=>(
-            <p key={i} style={{color:'white'}}>
-              <b style={{color:'white'}}>
-                {msg.senderId===myUserId?"Me" : "Them"}
-              </b>{" "}
-              {msg.text}
-            </p>
-          ))
-        }
+    <div className="chat-container">
+      <div className="users-list">
+        <UsersList onSelectUser={handleUser} />
       </div>
-      <input value={text} onChange={(e)=>setText(e.target.value)}
-      placeholder="Type message.."/>
-      <button onClick={sendMessage}>Send</button>
-    </div>
-  )
-}
 
-export default Chat
+      <div className="chat-area">
+        {!selectedUser ? (
+          <div className="chat-header">
+            <h3>Select a user to start chatting</h3>
+          </div>
+        ) : (
+          <>
+            <div className="chat-header">
+              <h3>{selectedUser.name}</h3>
+              <button className="logout-btn" onClick={handleDelete}>
+                Logout
+              </button>
+            </div>
+
+            <div className="messages-container">
+              {messages.map((msg, i) => (
+                <div
+                  key={i}
+                  className={`message ${
+                    msg.senderId === myUserId ? "my-message" : "their-message"
+                  }`}
+                >
+                  {msg.text}
+                </div>
+              ))}
+            </div>
+
+            <div className="message-input">
+              <input
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Type a message..."
+              />
+              <button onClick={sendMessage}>➤</button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Chat;
