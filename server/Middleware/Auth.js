@@ -11,6 +11,7 @@ export const Auth=(req,res,next)=>{
         return res.json({message:'Invalid Token format!!',status:false})
        }
        const decode=jwt.verify(auth,process.env.SECRET_KEY);
+       console.log("JWT DECODE:", decode);
        req.user=decode.id;
        next();
     } catch (error) {

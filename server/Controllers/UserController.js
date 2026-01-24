@@ -1,8 +1,8 @@
 import UserModel from "../Model/AuthModel.js";
-
+import mongoose from 'mongoose'
 export const getUsers=async(req,res)=>{
     try {
-        const myId=req.user;
+        const myId=new mongoose.Types.ObjectId(req.user);
         const users=await UserModel.find(
             {_id:{$ne:myId}},
             {password:0}
